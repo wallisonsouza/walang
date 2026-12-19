@@ -11,6 +11,7 @@ The C++23 front-end includes:
 - Dotted imports such as `import math.vector` and optional aliases with `as`.
 - A module path represented as individual segments in the AST, alongside its canonical dotted name.
 - Named `struct`, `enum`, `trait`, function and type-alias declarations.
+- Explicit module exports with the `export` declaration modifier; declarations are module-private by default.
 - Inherent implementations (`Type: impl`) and trait implementations (`Type: impl Trait`).
 - Generic parameters and simple trait bounds (`Pair<T, U>`, `T: Comparable`).
 - Function signatures, parameters, `self`, `mut self`, return types and function bodies.
@@ -42,7 +43,7 @@ module game.player
 
 import math.vector
 
-Player: struct {
+export Player: struct {
     health: i32
 }
 
@@ -61,7 +62,7 @@ Pair<T, U>: struct {
     second: U
 }
 
-main: fn() {
+export main: fn() {
     let mut player = Player { health: 100 }
     player.move(10)
 }
