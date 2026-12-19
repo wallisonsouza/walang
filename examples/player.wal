@@ -2,7 +2,7 @@ module game.player
 
 import math.vector
 
-Player: struct {
+export Player: struct {
     health: i32
 }
 
@@ -31,7 +31,7 @@ identity<T>: fn(value: T) -> T {
     value
 }
 
-main: fn() {
+export main: fn() {
     let mut player = Player { health: 100 }
     player.damage(25)
     player.move(10)
