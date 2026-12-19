@@ -8,7 +8,7 @@ struct Parameter{std::string name;std::unique_ptr<TypeSyntax> type;bool isSelf=f
 struct FunctionDecl{std::string name;SourceSpan span{};std::vector<GenericParameter> generics;std::vector<Parameter> parameters;std::unique_ptr<TypeSyntax> returnType;std::unique_ptr<BlockStmt> body;};
 struct FieldDecl{std::string name;std::unique_ptr<TypeSyntax> type;SourceSpan span{};};
 struct EnumVariant{std::string name;std::vector<std::unique_ptr<TypeSyntax>> payload;SourceSpan span{};};
-struct Declaration{enum class Kind{Struct,Enum,Trait,Function,InherentImpl,TraitImpl,TypeAlias};virtual ~Declaration()=default;Kind kind;std::string name;SourceSpan span{};std::vector<GenericParameter> generics;};
+struct Declaration{enum class Kind{Struct,Enum,Trait,Function,InherentImpl,TraitImpl,TypeAlias};virtual ~Declaration()=default;Kind kind;bool exported=false;std::string name;SourceSpan span{};std::vector<GenericParameter> generics;};
 using DeclPtr=std::unique_ptr<Declaration>;
 struct StructDecl final:Declaration{std::vector<FieldDecl> fields;};
 struct EnumDecl final:Declaration{std::vector<EnumVariant> variants;};
