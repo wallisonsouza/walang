@@ -172,3 +172,29 @@ The exact ownership and borrowing rules are not implemented yet; these spellings
 ## Current implementation boundary
 
 The C++23 executable tokenizes source files and parses declarations, generic parameter lists, types, function signatures, statements and expressions into an AST. Module paths and import paths/aliases are syntactically parsed and retained in the AST. Cross-file module loading, import resolution, name resolution, type checking, ownership analysis, IR and machine-code generation are not implemented yet.
+
+## Built-in generic type forms and array literals
+
+Container, pointer and reference types use the same generic type syntax:
+
+```walang
+let numbers: Array<i32> = [10, 20, 30]
+let names: Array<string> = ["Alice", "Bob"]
+let matrix: Array<Array<i32>> = [[1, 2], [3, 4]]
+
+let pointer: Ptr<i32>
+let reference: Ref<i32>
+```
+
+The compiler treats `Array<T>`, `Ptr<T>` and `Ref<T>` as generic type spellings in the type syntax. Their runtime representation and semantic rules are not implemented yet. `Option<T>` and `Result<T, E>` can follow the same generic convention.
+
+Square brackets are used for array literals and indexing expressions:
+
+```walang
+let values: Array<i32> = [10, 20, 30]
+let first = values[0]
+let nested: Array<Array<i32>> = [[1, 2], [3, 4]]
+let item = nested[1][0]
+```
+
+Empty array literals are valid when their element type can be obtained from an explicit annotation or later type inference. Array literals are parsed into a dedicated AST node; indexing remains a postfix expression. There is no separate `[]T` type syntax.
