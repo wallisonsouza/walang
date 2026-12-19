@@ -43,14 +43,14 @@ The imported path is dotted and may have any number of segments. `as` is optiona
 ```walang
 let title: string = "Walang"
 let count = 10
-var health: i32 = 100
+let mut health: i32 = 100
 ```
 
 - `let` declares an immutable binding.
-- `var` declares a mutable binding.
+- `let mut` declares a mutable binding.
 - A type annotation may be omitted when inference can determine the type.
 
-A method taking `mut self` requires a mutable receiver binding, so a caller uses `var player = ...` before invoking it.
+A method taking `mut self` requires a mutable receiver binding, so a caller uses `let mut player = ...` before invoking it.
 
 ## Declarations
 
@@ -83,7 +83,7 @@ UserId: type = u64
 Inherent methods:
 
 ```walang
-impl Player {
+Player: impl {
     damage: fn(mut self, amount: i32) {
         self.health -= amount
     }
