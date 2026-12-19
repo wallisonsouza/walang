@@ -147,6 +147,7 @@ ExprPtr Parser::parsePrefix(){
  if(t.kind==TokenKind::Identifier||t.kind==TokenKind::KwSelf){auto e=std::make_unique<NameExpr>();e->name=t.lexeme;return e;}
  if(t.kind==TokenKind::Minus||t.kind==TokenKind::Bang||t.kind==TokenKind::Star||t.kind==TokenKind::Ampersand){auto e=std::make_unique<UnaryExpr>();e->op=t.lexeme;e->operand=parseExpression(8);return e;}
  if(t.kind==TokenKind::LeftParen){auto e=parseExpression();consume(TokenKind::RightParen,"expected ')' after expression");return e;}
+ if(t.kind==TokenKind::LeftBracket){auto e=std::make_unique<ArrayLiteralExpr>();if(!check(TokenKind::RightBracket))do{e->elements.push_back(parseExpression());}while(match(TokenKind::Comma)&&!check(TokenKind::RightBracket));consume(TokenKind::RightBracket,"expected ']' after array elements");return e;}
  report(t,"expected expression");auto e=std::make_unique<NameExpr>();e->name="<error>";return e;
 }
 ExprPtr Parser::parsePostfix(ExprPtr e){
