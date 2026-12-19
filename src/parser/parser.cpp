@@ -105,7 +105,7 @@ int Parser::precedence(TokenKind k)const{
  switch(k){case TokenKind::Equal:case TokenKind::PlusEqual:case TokenKind::MinusEqual:case TokenKind::StarEqual:case TokenKind::SlashEqual:return 1;
  case TokenKind::PipePipe:return 2;case TokenKind::AmpAmp:return 3;case TokenKind::EqualEqual:case TokenKind::BangEqual:return 4;
  case TokenKind::Less:case TokenKind::LessEqual:case TokenKind::Greater:case TokenKind::GreaterEqual:return 5;
- case TokenKind::Plus:case TokenKind::Minus:return 6;case TokenKind::Star:case TokenKind::Slash:case TokenKind::Percent:return 7;default:return 0;}
+ case TokenKind::Plus:case TokenKind::Minus:case TokenKind::DotDot:return 6;case TokenKind::Star:case TokenKind::Slash:case TokenKind::Percent:return 7;default:return 0;}
 }
 ExprPtr Parser::parseExpression(int min){
  auto left=parsePostfix(parsePrefix());
@@ -124,6 +124,11 @@ ExprPtr Parser::parsePostfix(ExprPtr e){
  for(;;){
   if(match(TokenKind::LeftParen)){auto call=std::make_unique<CallExpr>();call->callee=std::move(e);if(!check(TokenKind::RightParen))do{call->arguments.push_back(parseExpression());}while(match(TokenKind::Comma));consume(TokenKind::RightParen,"expected ')' after arguments");e=std::move(call);continue;}
   if(match(TokenKind::Dot)){auto m=std::make_unique<MemberExpr>();m->object=std::move(e);if(check(TokenKind::Identifier))m->member=advance().lexeme;else report(peek(),"expected member name after '.'");e=std::move(m);continue;}
+  if(check(TokenKind::LeftBrace) && dynamic_cast<NameExpr*>(e.get()) && peek(1).kind==TokenKind::Identifier && peek(2).kind==TokenKind::Colon){
+   auto* name=static_cast<NameExpr*>(e.get());auto init=std::make_unique<StructInitExpr>();init->typeName=name->name;advance();
+   do{StructFieldInit field;if(check(TokenKind::Identifier))field.name=advance().lexeme;else report(peek(),"expected struct field name");consume(TokenKind::Colon,"expected ':' after struct field");field.value=parseExpression();init->fields.push_back(std::move(field));}while(match(TokenKind::Comma));
+   consume(TokenKind::RightBrace,"expected '}' after struct initializer");e=std::move(init);continue;
+  }
   if(match(TokenKind::LeftBracket)){auto idx=std::make_unique<IndexExpr>();idx->object=std::move(e);idx->index=parseExpression();consume(TokenKind::RightBracket,"expected ']' after index");e=std::move(idx);continue;}
   break;
  }return e;
