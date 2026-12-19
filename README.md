@@ -62,7 +62,7 @@ main: fn() {
 }
 ```
 
-## Syntax direction
+See [docs/syntax.md](docs/syntax.md) for the current syntax specification and design decisions.\n\n## Syntax direction
 
 - Declarations use `name: type`.
 - Variables use `let` (immutable) and `var` (mutable).
