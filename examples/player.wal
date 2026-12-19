@@ -10,7 +10,7 @@ Movable: trait {
     move: fn(mut self, amount: i32)
 }
 
-impl Player {
+Player: impl {
     damage: fn(mut self, amount: i32) {
         self.health -= amount
     }
@@ -32,7 +32,7 @@ identity<T>: fn(value: T) -> T {
 }
 
 main: fn() {
-    var player = Player { health: 100 }
+    let mut player = Player { health: 100 }
     player.damage(25)
     player.move(10)
 }
