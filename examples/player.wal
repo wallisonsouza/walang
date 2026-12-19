@@ -32,7 +32,7 @@ identity<T>: fn(value: T) -> T {
 }
 
 main: fn() {
-    let player = Player { health: 100 }
+    var player = Player { health: 100 }
     player.damage(25)
     player.move(10)
 }
