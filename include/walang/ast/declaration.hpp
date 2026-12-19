@@ -16,5 +16,6 @@ struct TraitDecl final:Declaration{std::vector<FunctionDecl> methods;};
 struct FunctionDeclaration final:Declaration{FunctionDecl function;};
 struct ImplDecl final:Declaration{std::unique_ptr<TypeSyntax> target,trait;std::vector<FunctionDecl> methods;};
 struct TypeAliasDecl final:Declaration{std::unique_ptr<TypeSyntax> type;};
-struct Module{std::string name;std::vector<std::string> path;std::vector<DeclPtr> declarations;};
+struct Import{std::vector<std::string> path;std::string name;std::string alias;SourceSpan span{};};
+struct Module{std::string name;std::vector<std::string> path;std::vector<Import> imports;std::vector<DeclPtr> declarations;};
 }
