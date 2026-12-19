@@ -21,9 +21,22 @@ module game.render.graph
 
 Each source file may declare at most one module. The parser stores both the canonical dotted name (for example, `game.graph`) and the individual path segments (`["game", "graph"]`) in the AST.
 
-The module declaration currently identifies the module that owns the file. It does not yet load other files or provide imports; cross-file module discovery, visibility and import syntax will be added as part of semantic/module resolution.
+A module declaration identifies the module that owns the file. Imports are declared with `import` and use the same dotted path notation. An optional `as` alias can provide a local name. Imports are parsed and stored in the AST; resolving them to source files is a later compiler phase.
 
 There is no per-file language edition declaration.
+
+## Imports
+
+Use `import` to refer to another module:
+
+```walang
+module game.player
+
+import math.vector
+import math.geometry as geometry
+```
+
+The imported path is dotted and may have any number of segments. `as` is optional; when present, it records a local alias for the imported module. Multiple imports are allowed. Imports are currently syntax-only: the compiler front-end records their paths and aliases but does not yet load files, resolve symbols or enforce visibility.
 
 ## Bindings
 
@@ -134,4 +147,4 @@ The exact ownership and borrowing rules are not implemented yet; these spellings
 
 ## Current implementation boundary
 
-The C++23 executable tokenizes source files and parses declarations, generic parameter lists, types, function signatures, statements and expressions into an AST. Module paths are syntactically parsed and retained in the AST. Cross-file module loading/imports, name resolution, type checking, ownership analysis, IR and machine-code generation are not implemented yet.
+The C++23 executable tokenizes source files and parses declarations, generic parameter lists, types, function signatures, statements and expressions into an AST. Module paths and import paths/aliases are syntactically parsed and retained in the AST. Cross-file module loading, import resolution, name resolution, type checking, ownership analysis, IR and machine-code generation are not implemented yet.

@@ -1,5 +1,7 @@
 module game.player
 
+import math.vector
+
 Player: struct {
     health: i32
 }

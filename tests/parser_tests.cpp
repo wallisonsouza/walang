@@ -4,6 +4,8 @@
 #include <string>
 int main(){
  const std::string source=R"(module game.graph
+import math.vector
+import math.geometry as geometry
 Box<T>: struct { value: T }
 sum: fn(a: i32, b: i32) -> i32 {
  let result = a + b * 2
@@ -15,23 +17,30 @@ sum: fn(a: i32, b: i32) -> i32 {
  walang::Parser parser(std::move(tokens));auto module=parser.parse();assert(module);assert(module->declarations.size()==2);
  assert(module->name=="game.graph");assert(module->path.size()==2);
  assert(module->path[0]=="game");assert(module->path[1]=="graph");
-
+ assert(module->imports.size()==2);
+ assert(module->imports[0].name=="math.vector");assert(module->imports[0].alias.empty());
+ assert(module->imports[1].name=="math.geometry");assert(module->imports[1].alias=="geometry");
  const std::string nested=R"(module math.other
+import game.graph
 Vector: struct { x: f32, y: f32 }
 )";
  walang::Lexer nestedLexer(nested);auto nestedTokens=nestedLexer.tokenize();assert(nestedLexer.diagnostics().empty());
  walang::Parser nestedParser(std::move(nestedTokens));auto nestedModule=nestedParser.parse();assert(nestedModule);
  assert(nestedModule->name=="math.other");assert(nestedModule->path.size()==2);
+ assert(nestedModule->imports.size()==1);assert(nestedModule->imports[0].name=="game.graph");
  assert(nestedModule->declarations.size()==1);
-
  const std::string noEdition=R"(module main
 main: fn() {}
 )";
  walang::Lexer plainLexer(noEdition);auto plainTokens=plainLexer.tokenize();assert(plainLexer.diagnostics().empty());
  walang::Parser plainParser(std::move(plainTokens));assert(plainParser.parse());
-
  const std::string invalid=R"(module game.
 )";
  walang::Lexer invalidLexer(invalid);auto invalidTokens=invalidLexer.tokenize();
  walang::Parser invalidParser(std::move(invalidTokens));assert(!invalidParser.parse());
+ const std::string invalidImport=R"(module app
+import game.
+)";
+ walang::Lexer badImportLexer(invalidImport);auto badImportTokens=badImportLexer.tokenize();
+ walang::Parser badImportParser(std::move(badImportTokens));assert(!badImportParser.parse());
 }
