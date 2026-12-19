@@ -8,6 +8,7 @@ The C++23 front-end includes:
 
 - Lexer for identifiers, numeric and string literals, comments, keywords and punctuation.
 - Dotted module declarations such as `module game.graph` and `module math.other`.
+- Dotted imports such as `import math.vector` and optional aliases with `as`.
 - A module path represented as individual segments in the AST, alongside its canonical dotted name.
 - Named `struct`, `enum`, `trait`, function and type-alias declarations.
 - Inherent implementations (`impl Type`) and trait implementations (`Type: impl Trait`).
@@ -16,7 +17,7 @@ The C++23 front-end includes:
 - Statements and expressions, including bindings, conditionals, loops, calls, member access and operators.
 - Line and column diagnostics.
 
-A source file may contain at most one module declaration. The declaration names the module path; it does not yet load or link other source files. Cross-file module resolution and imports are future compiler work.
+A source file may contain at most one module declaration and may contain multiple imports. Import paths and aliases are parsed and retained in the AST; cross-file module discovery, loading, name resolution and linking are not implemented yet.
 
 This is a compiler front-end prototype, not yet a complete native compiler. Semantic analysis, full type checking, ownership checking, IR, code generation and executable linking remain future milestones.
 
@@ -38,6 +39,8 @@ ctest --test-dir build --output-on-failure
 
 ```walang
 module game.player
+
+import math.vector
 
 Player: struct {
     health: i32
