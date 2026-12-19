@@ -35,6 +35,15 @@ main: fn() { let mut player = Player { health: 100 }; player.damage(10) }
  auto* mainDecl=dynamic_cast<walang::ast::FunctionDeclaration*>(implModule->declarations[2].get());assert(mainDecl);
  auto* binding=dynamic_cast<walang::ast::BindingStmt*>(mainDecl->function.body->statements[0].get());assert(binding&&binding->mutableBinding);
 
+ const std::string visibility=R"(export Player: struct { health: i32 }
+hidden: fn() {}
+export make_player: fn() -> Player { Player { health: 100 } }
+)";
+ walang::Lexer visibilityLexer(visibility);auto visibilityTokens=visibilityLexer.tokenize();assert(visibilityLexer.diagnostics().empty());
+ walang::Parser visibilityParser(std::move(visibilityTokens));auto visibilityModule=visibilityParser.parse();assert(visibilityModule);assert(visibilityModule->declarations.size()==3);
+ assert(visibilityModule->declarations[0]->exported);
+ assert(!visibilityModule->declarations[1]->exported);
+ assert(visibilityModule->declarations[2]->exported);
  const std::string nested=R"(module math.other
 import game.graph
 Vector: struct { x: f32, y: f32 }
