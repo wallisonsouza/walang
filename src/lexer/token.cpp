@@ -4,7 +4,7 @@ const char* tokenName(TokenKind k) {
  switch(k) {
 #define T(x) case TokenKind::x: return #x
  T(EndOfFile);T(Invalid);T(Identifier);T(Integer);T(Float);T(String);
- T(KwLet);T(KwVar);T(KwFn);T(KwStruct);T(KwEnum);T(KwTrait);T(KwImpl);T(KwModule);T(KwEdition);
+ T(KwLet);T(KwVar);T(KwFn);T(KwStruct);T(KwEnum);T(KwTrait);T(KwImpl);T(KwModule);
  T(KwMut);T(KwSelf);T(KwReturn);T(KwIf);T(KwElse);T(KwWhile);T(KwFor);T(KwIn);T(KwLoop);
  T(KwBreak);T(KwContinue);T(KwTrue);T(KwFalse);T(KwType);T(KwWhere);
  T(LeftParen);T(RightParen);T(LeftBrace);T(RightBrace);T(LeftBracket);T(RightBracket);
