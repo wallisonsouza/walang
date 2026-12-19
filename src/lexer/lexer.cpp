@@ -4,15 +4,15 @@
 namespace walang {
 Lexer::Lexer(std::string_view s):source_(s){}
 bool Lexer::atEnd()const{return current_.offset>=source_.size();}
-char Lexer::peek(std::size_t n)const{return current_.offset+n<source_.size()?source_[current_.offset+n]:'\0';}
-char Lexer::advance(){char c=source_[current_.offset++];if(c=='\n'){++current_.line;current_.column=1;}else ++current_.column;return c;}
+char Lexer::peek(std::size_t n)const{return current_.offset+n<source_.size()?source_[current_.offset+n]:'\\0';}
+char Lexer::advance(){char c=source_[current_.offset++];if(c=='\\n'){++current_.line;current_.column=1;}else ++current_.column;return c;}
 bool Lexer::match(char c){if(peek()!=c)return false;advance();return true;}
 void Lexer::report(SourceLocation p,std::string m){diagnostics_.push_back({Severity::Error,p,std::move(m)});}
 void Lexer::add(std::vector<Token>&o,TokenKind k,SourceLocation s){o.push_back({k,std::string(source_.substr(s.offset,current_.offset-s.offset)),{s,current_}});}
 void Lexer::skipTrivia(){
  for(;;){
   while(std::isspace(static_cast<unsigned char>(peek())))advance();
-  if(peek()=='/'&&peek(1)=='/'){while(!atEnd()&&advance()!='\n'){}continue;}
+  if(peek()=='/'&&peek(1)=='/'){while(!atEnd()&&advance()!='\\n'){}continue;}
   if(peek()=='/'&&peek(1)=='*'){auto start=current_;advance();advance();int depth=1;
    while(!atEnd()&&depth){if(peek()=='/'&&peek(1)=='*'){advance();advance();++depth;}else if(peek()=='*'&&peek(1)=='/'){advance();advance();--depth;}else advance();}
    if(depth)report(start,"unterminated block comment");continue;}
@@ -27,7 +27,7 @@ void Lexer::scanToken(std::vector<Token>&out){
   static const std::unordered_map<std::string,TokenKind> words={
    {"let",TokenKind::KwLet},{"var",TokenKind::KwVar},{"fn",TokenKind::KwFn},{"struct",TokenKind::KwStruct},
    {"enum",TokenKind::KwEnum},{"trait",TokenKind::KwTrait},{"impl",TokenKind::KwImpl},{"module",TokenKind::KwModule},
-   {"edition",TokenKind::KwEdition},{"mut",TokenKind::KwMut},{"self",TokenKind::KwSelf},{"return",TokenKind::KwReturn},
+   {"mut",TokenKind::KwMut},{"self",TokenKind::KwSelf},{"return",TokenKind::KwReturn},
    {"if",TokenKind::KwIf},{"else",TokenKind::KwElse},{"while",TokenKind::KwWhile},{"for",TokenKind::KwFor},
    {"in",TokenKind::KwIn},{"loop",TokenKind::KwLoop},{"break",TokenKind::KwBreak},{"continue",TokenKind::KwContinue},
    {"true",TokenKind::KwTrue},{"false",TokenKind::KwFalse},{"type",TokenKind::KwType},{"where",TokenKind::KwWhere}};
@@ -40,7 +40,7 @@ void Lexer::scanToken(std::vector<Token>&out){
   add(out,kind,start);return;
  }
  if(c=='"'){
-  bool closed=false;while(!atEnd()){if(peek()=='\\'){advance();if(!atEnd())advance();}else if(advance()=='"'){closed=true;break;}}
+  bool closed=false;while(!atEnd()){if(peek()=='\\\\'){advance();if(!atEnd())advance();}else if(advance()=='"'){closed=true;break;}}
   if(!closed)report(start,"unterminated string literal");add(out,closed?TokenKind::String:TokenKind::Invalid,start);return;
  }
  TokenKind k=TokenKind::Invalid;
