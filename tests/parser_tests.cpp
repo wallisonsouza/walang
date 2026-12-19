@@ -58,6 +58,27 @@ main: fn() {}
 )";
  walang::Lexer plainLexer(noEdition);auto plainTokens=plainLexer.tokenize();assert(plainLexer.diagnostics().empty());
  walang::Parser plainParser(std::move(plainTokens));assert(plainParser.parse());
+ const std::string arrays=R"(main: fn() {
+ let numbers: Array<i32> = [10, 20, 30]
+ let empty: Array<string> = []
+ let matrix: Array<Array<i32>> = [[1, 2], [3, 4]]
+ let pointer: Ptr<i32>
+ let reference: Ref<i32>
+ let first = numbers[0]
+ let value = matrix[1][0]
+}
+)";
+ walang::Lexer arrayLexer(arrays);auto arrayTokens=arrayLexer.tokenize();assert(arrayLexer.diagnostics().empty());
+ walang::Parser arrayParser(std::move(arrayTokens));auto arrayModule=arrayParser.parse();assert(arrayModule);assert(arrayModule->declarations.size()==1);
+ auto* arrayMain=dynamic_cast<walang::ast::FunctionDeclaration*>(arrayModule->declarations[0].get());assert(arrayMain);
+ auto* numberBinding=dynamic_cast<walang::ast::BindingStmt*>(arrayMain->function.body->statements[0].get());assert(numberBinding&&numberBinding->type&&numberBinding->type->name=="Array"&&numberBinding->type->arguments.size()==1&&numberBinding->type->arguments[0]->name=="i32");
+ auto* arrayInit=dynamic_cast<walang::ast::ArrayLiteralExpr*>(numberBinding->initializer.get());assert(arrayInit&&arrayInit->elements.size()==3);
+ auto* emptyBinding=dynamic_cast<walang::ast::BindingStmt*>(arrayMain->function.body->statements[1].get());assert(emptyBinding&&dynamic_cast<walang::ast::ArrayLiteralExpr*>(emptyBinding->initializer.get()));
+ auto* matrixBinding=dynamic_cast<walang::ast::BindingStmt*>(arrayMain->function.body->statements[2].get());assert(matrixBinding&&matrixBinding->type->name=="Array"&&matrixBinding->type->arguments[0]->name=="Array");
+ auto* matrixInit=dynamic_cast<walang::ast::ArrayLiteralExpr*>(matrixBinding->initializer.get());assert(matrixInit&&matrixInit->elements.size()==2&&dynamic_cast<walang::ast::ArrayLiteralExpr*>(matrixInit->elements[0].get()));
+ auto* pointerBinding=dynamic_cast<walang::ast::BindingStmt*>(arrayMain->function.body->statements[3].get());assert(pointerBinding&&pointerBinding->type->name=="Ptr");
+ auto* referenceBinding=dynamic_cast<walang::ast::BindingStmt*>(arrayMain->function.body->statements[4].get());assert(referenceBinding&&referenceBinding->type->name=="Ref");
+ auto* indexStatement=dynamic_cast<walang::ast::ExprStmt*>(arrayMain->function.body->statements[5].get());assert(indexStatement&&dynamic_cast<walang::ast::IndexExpr*>(indexStatement->expression.get()));
  const std::string invalid=R"(module game.
 )";
  walang::Lexer invalidLexer(invalid);auto invalidTokens=invalidLexer.tokenize();
