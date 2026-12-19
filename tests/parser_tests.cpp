@@ -78,7 +78,8 @@ main: fn() {}
  auto* matrixInit=dynamic_cast<walang::ast::ArrayLiteralExpr*>(matrixBinding->initializer.get());assert(matrixInit&&matrixInit->elements.size()==2&&dynamic_cast<walang::ast::ArrayLiteralExpr*>(matrixInit->elements[0].get()));
  auto* pointerBinding=dynamic_cast<walang::ast::BindingStmt*>(arrayMain->function.body->statements[3].get());assert(pointerBinding&&pointerBinding->type->name=="Ptr");
  auto* referenceBinding=dynamic_cast<walang::ast::BindingStmt*>(arrayMain->function.body->statements[4].get());assert(referenceBinding&&referenceBinding->type->name=="Ref");
- auto* indexBinding=dynamic_cast<walang::ast::BindingStmt*>(arrayMain->function.body->statements[5].get());assert(indexBinding&&dynamic_cast<walang::ast::IndexExpr*>(indexBinding->initializer.get()));\n auto* nestedIndexBinding=dynamic_cast<walang::ast::BindingStmt*>(arrayMain->function.body->statements[6].get());assert(nestedIndexBinding&&dynamic_cast<walang::ast::IndexExpr*>(nestedIndexBinding->initializer.get()));
+ auto* indexBinding=dynamic_cast<walang::ast::BindingStmt*>(arrayMain->function.body->statements[5].get());assert(indexBinding&&dynamic_cast<walang::ast::IndexExpr*>(indexBinding->initializer.get()));
+ auto* nestedIndexBinding=dynamic_cast<walang::ast::BindingStmt*>(arrayMain->function.body->statements[6].get());assert(nestedIndexBinding&&dynamic_cast<walang::ast::IndexExpr*>(nestedIndexBinding->initializer.get()));
  const std::string invalid=R"(module game.
 )";
  walang::Lexer invalidLexer(invalid);auto invalidTokens=invalidLexer.tokenize();
