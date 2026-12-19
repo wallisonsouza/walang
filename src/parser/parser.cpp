@@ -10,7 +10,7 @@ bool Parser::match(TokenKind k){if(!check(k))return false;advance();return true;
 Token Parser::advance(){Token t=peek();if(!check(TokenKind::EndOfFile))++current_;return t;}
 bool Parser::consume(TokenKind k,const char*m){if(match(k))return true;report(peek(),m);return false;}
 void Parser::report(const Token&t,std::string m){diagnostics_.push_back({Severity::Error,t.span.begin,std::move(m)});}
-void Parser::synchronize(){while(!check(TokenKind::EndOfFile)){if(match(TokenKind::Semicolon))return;if(check(TokenKind::KwLet)||check(TokenKind::KwVar)||check(TokenKind::KwFn)||check(TokenKind::KwStruct)||check(TokenKind::KwEnum)||check(TokenKind::KwTrait)||check(TokenKind::KwImpl))return;advance();}}
+void Parser::synchronize(){while(!check(TokenKind::EndOfFile)){if(match(TokenKind::Semicolon))return;if(check(TokenKind::KwLet)||check(TokenKind::KwFn)||check(TokenKind::KwStruct)||check(TokenKind::KwEnum)||check(TokenKind::KwTrait)||check(TokenKind::KwImpl))return;advance();}}
 std::unique_ptr<Module> Parser::parse(){
  auto module=std::make_unique<Module>();
  while(!check(TokenKind::EndOfFile)){
@@ -62,14 +62,13 @@ std::unique_ptr<TypeSyntax> Parser::parseType(){
  t->span.end=peek().span.begin;return t;
 }
 DeclPtr Parser::parseDeclaration(){
- if(match(TokenKind::KwImpl))return parseImpl(false,"",{},tokens_[current_-1].span.begin);
  if(!check(TokenKind::Identifier)){report(peek(),"expected declaration name");return nullptr;}
  Token name=advance();auto generics=parseGenerics();consume(TokenKind::Colon,"expected ':' after declaration name");
  if(match(TokenKind::KwStruct))return parseStruct(name.lexeme,std::move(generics),name.span.begin);
  if(match(TokenKind::KwEnum))return parseEnum(name.lexeme,std::move(generics),name.span.begin);
  if(match(TokenKind::KwTrait))return parseTrait(name.lexeme,std::move(generics),name.span.begin);
  if(match(TokenKind::KwFn))return parseFunctionDeclaration(name.lexeme,std::move(generics),name.span.begin);
- if(match(TokenKind::KwImpl))return parseImpl(true,name.lexeme,std::move(generics),name.span.begin);
+ if(match(TokenKind::KwImpl))return parseImpl(name.lexeme,std::move(generics),name.span.begin);
  if(match(TokenKind::KwType)){auto d=std::make_unique<TypeAliasDecl>();d->kind=Declaration::Kind::TypeAlias;d->name=name.lexeme;d->generics=std::move(generics);d->span.begin=name.span.begin;consume(TokenKind::Equal,"expected '=' in type alias");d->type=parseType();d->span.end=peek().span.begin;match(TokenKind::Semicolon);return d;}
  report(peek(),"expected struct, enum, trait, fn, impl or type after ':'");return nullptr;
 }
@@ -101,11 +100,12 @@ FunctionDecl Parser::parseFunction(std::string name,std::vector<GenericParameter
  }
  consume(TokenKind::RightParen,"expected ')' after parameters");if(match(TokenKind::Arrow))f.returnType=parseType();if(check(TokenKind::LeftBrace))f.body=parseBlock();else match(TokenKind::Semicolon);f.span.end=peek().span.begin;return f;
 }
-DeclPtr Parser::parseImpl(bool named,std::string target,std::vector<GenericParameter> generics,SourceLocation start){
- auto d=std::make_unique<ImplDecl>();d->kind=named?Declaration::Kind::TraitImpl:Declaration::Kind::InherentImpl;d->name=target;d->generics=std::move(generics);d->span.begin=start;
- if(named){d->target=std::make_unique<TypeSyntax>();d->target->name=std::move(target);d->trait=parseType();}
- else d->target=parseType();
- consume(TokenKind::LeftBrace,"expected '{' after impl target");
+DeclPtr Parser::parseImpl(std::string target,std::vector<GenericParameter> generics,SourceLocation start){
+ auto d=std::make_unique<ImplDecl>();d->name=target;d->generics=std::move(generics);d->span.begin=start;
+ d->target=std::make_unique<TypeSyntax>();d->target->name=std::move(target);
+ if(!check(TokenKind::LeftBrace))d->trait=parseType();
+ d->kind=d->trait?Declaration::Kind::TraitImpl:Declaration::Kind::InherentImpl;
+ consume(TokenKind::LeftBrace,"expected '{' after implementation target");
  while(!check(TokenKind::RightBrace)&&!check(TokenKind::EndOfFile)){Token n=peek();if(!consume(TokenKind::Identifier,"expected method name")){synchronize();continue;}auto g=parseGenerics();consume(TokenKind::Colon,"expected ':' after method name");consume(TokenKind::KwFn,"expected 'fn'");d->methods.push_back(parseFunction(n.lexeme,std::move(g),n.span.begin));}
  consume(TokenKind::RightBrace,"expected '}' after implementation");return d;
 }
@@ -116,7 +116,7 @@ std::unique_ptr<BlockStmt> Parser::parseBlock(){
 }
 StmtPtr Parser::parseStatement(){
  Token start=peek();
- if(match(TokenKind::KwLet)||match(TokenKind::KwVar)){bool mut=tokens_[current_-1].kind==TokenKind::KwVar;auto s=std::make_unique<BindingStmt>();s->mutableBinding=mut;s->span.begin=start.span.begin;if(check(TokenKind::Identifier))s->name=advance().lexeme;else report(peek(),"expected variable name");if(match(TokenKind::Colon))s->type=parseType();if(match(TokenKind::Equal))s->initializer=parseExpression();if(!s->initializer&&!s->type)report(peek(),"binding requires a type or initializer");match(TokenKind::Semicolon);s->span.end=peek().span.begin;return s;}
+ if(match(TokenKind::KwLet)){bool mut=match(TokenKind::KwMut);auto s=std::make_unique<BindingStmt>();s->mutableBinding=mut;s->span.begin=start.span.begin;if(check(TokenKind::Identifier))s->name=advance().lexeme;else report(peek(),"expected variable name");if(match(TokenKind::Colon))s->type=parseType();if(match(TokenKind::Equal))s->initializer=parseExpression();if(!s->initializer&&!s->type)report(peek(),"binding requires a type or initializer");match(TokenKind::Semicolon);s->span.end=peek().span.begin;return s;}
  if(match(TokenKind::KwReturn)){auto s=std::make_unique<ReturnStmt>();s->span.begin=start.span.begin;if(!check(TokenKind::RightBrace)&&!check(TokenKind::Semicolon))s->value=parseExpression();match(TokenKind::Semicolon);return s;}
  if(match(TokenKind::KwIf)){auto s=std::make_unique<IfStmt>();s->span.begin=start.span.begin;s->condition=parseExpression();s->thenBlock=parseBlock();if(match(TokenKind::KwElse)){if(check(TokenKind::KwIf))s->elseBranch=parseStatement();else s->elseBranch=parseBlock();}return s;}
  if(match(TokenKind::KwWhile)){auto s=std::make_unique<WhileStmt>();s->condition=parseExpression();s->body=parseBlock();return s;}
