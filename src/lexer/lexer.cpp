@@ -25,7 +25,7 @@ void Lexer::scanToken(std::vector<Token>&out){
   while(std::isalnum(static_cast<unsigned char>(peek()))||peek()=='_')advance();
   std::string word(source_.substr(start.offset,current_.offset-start.offset));
   static const std::unordered_map<std::string,TokenKind> words={
-   {"let",TokenKind::KwLet},{"var",TokenKind::KwVar},{"fn",TokenKind::KwFn},{"struct",TokenKind::KwStruct},
+   {"let",TokenKind::KwLet},{"fn",TokenKind::KwFn},{"struct",TokenKind::KwStruct},
    {"enum",TokenKind::KwEnum},{"trait",TokenKind::KwTrait},{"impl",TokenKind::KwImpl},{"module",TokenKind::KwModule},{"import",TokenKind::KwImport},{"as",TokenKind::KwAs},
    {"mut",TokenKind::KwMut},{"self",TokenKind::KwSelf},{"return",TokenKind::KwReturn},
    {"if",TokenKind::KwIf},{"else",TokenKind::KwElse},{"while",TokenKind::KwWhile},{"for",TokenKind::KwFor},
