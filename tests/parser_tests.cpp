@@ -20,6 +20,21 @@ sum: fn(a: i32, b: i32) -> i32 {
  assert(module->imports.size()==2);
  assert(module->imports[0].name=="math.vector");assert(module->imports[0].alias.empty());
  assert(module->imports[1].name=="math.geometry");assert(module->imports[1].alias=="geometry");
+ const std::string implementations=R"(Player: impl {
+ damage: fn(mut self, amount: i32) { self.health -= amount }
+}
+Player: impl Damageable {
+ damage: fn(mut self, amount: i32) { self.health -= amount }
+}
+main: fn() { let mut player = Player { health: 100 }; player.damage(10) }
+)";
+ walang::Lexer implLexer(implementations);auto implTokens=implLexer.tokenize();assert(implLexer.diagnostics().empty());
+ walang::Parser implParser(std::move(implTokens));auto implModule=implParser.parse();assert(implModule);assert(implModule->declarations.size()==3);
+ auto* inherent=dynamic_cast<walang::ast::ImplDecl*>(implModule->declarations[0].get());assert(inherent);assert(inherent->kind==walang::ast::Declaration::Kind::InherentImpl);assert(!inherent->trait);
+ auto* traitImpl=dynamic_cast<walang::ast::ImplDecl*>(implModule->declarations[1].get());assert(traitImpl);assert(traitImpl->kind==walang::ast::Declaration::Kind::TraitImpl);assert(traitImpl->trait&&traitImpl->trait->name=="Damageable");
+ auto* mainDecl=dynamic_cast<walang::ast::FunctionDeclaration*>(implModule->declarations[2].get());assert(mainDecl);
+ auto* binding=dynamic_cast<walang::ast::BindingStmt*>(mainDecl->function.body->statements[0].get());assert(binding&&binding->mutableBinding);
+
  const std::string nested=R"(module math.other
 import game.graph
 Vector: struct { x: f32, y: f32 }
