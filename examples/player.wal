@@ -1,0 +1,38 @@
+edition = "2026"
+
+module main
+
+Player: struct {
+    health: i32
+}
+
+Movable: trait {
+    move: fn(mut self, amount: i32)
+}
+
+impl Player {
+    damage: fn(mut self, amount: i32) {
+        self.health -= amount
+    }
+}
+
+Player: impl Movable {
+    move: fn(mut self, amount: i32) {
+        self.health -= amount
+    }
+}
+
+Pair<T, U>: struct {
+    first: T
+    second: U
+}
+
+identity<T>: fn(value: T) -> T {
+    value
+}
+
+main: fn() {
+    let player = Player { health: 100 }
+    player.damage(25)
+    player.move(10)
+}
