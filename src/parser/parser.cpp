@@ -62,15 +62,19 @@ std::unique_ptr<TypeSyntax> Parser::parseType(){
  t->span.end=peek().span.begin;return t;
 }
 DeclPtr Parser::parseDeclaration(){
- if(!check(TokenKind::Identifier)){report(peek(),"expected declaration name");return nullptr;}
+ const bool exported=match(TokenKind::KwExport);
+ if(!check(TokenKind::Identifier)){report(peek(),exported?"expected declaration after 'export'":"expected declaration name");return nullptr;}
  Token name=advance();auto generics=parseGenerics();consume(TokenKind::Colon,"expected ':' after declaration name");
- if(match(TokenKind::KwStruct))return parseStruct(name.lexeme,std::move(generics),name.span.begin);
- if(match(TokenKind::KwEnum))return parseEnum(name.lexeme,std::move(generics),name.span.begin);
- if(match(TokenKind::KwTrait))return parseTrait(name.lexeme,std::move(generics),name.span.begin);
- if(match(TokenKind::KwFn))return parseFunctionDeclaration(name.lexeme,std::move(generics),name.span.begin);
- if(match(TokenKind::KwImpl))return parseImpl(name.lexeme,std::move(generics),name.span.begin);
- if(match(TokenKind::KwType)){auto d=std::make_unique<TypeAliasDecl>();d->kind=Declaration::Kind::TypeAlias;d->name=name.lexeme;d->generics=std::move(generics);d->span.begin=name.span.begin;consume(TokenKind::Equal,"expected '=' in type alias");d->type=parseType();d->span.end=peek().span.begin;match(TokenKind::Semicolon);return d;}
- report(peek(),"expected struct, enum, trait, fn, impl or type after ':'");return nullptr;
+ DeclPtr declaration;
+ if(match(TokenKind::KwStruct))declaration=parseStruct(name.lexeme,std::move(generics),name.span.begin);
+ else if(match(TokenKind::KwEnum))declaration=parseEnum(name.lexeme,std::move(generics),name.span.begin);
+ else if(match(TokenKind::KwTrait))declaration=parseTrait(name.lexeme,std::move(generics),name.span.begin);
+ else if(match(TokenKind::KwFn))declaration=parseFunctionDeclaration(name.lexeme,std::move(generics),name.span.begin);
+ else if(match(TokenKind::KwImpl))declaration=parseImpl(name.lexeme,std::move(generics),name.span.begin);
+ else if(match(TokenKind::KwType)){auto d=std::make_unique<TypeAliasDecl>();d->kind=Declaration::Kind::TypeAlias;d->name=name.lexeme;d->generics=std::move(generics);d->span.begin=name.span.begin;consume(TokenKind::Equal,"expected '=' in type alias");d->type=parseType();d->span.end=peek().span.begin;match(TokenKind::Semicolon);declaration=std::move(d);}
+ else {report(peek(),"expected struct, enum, trait, fn, impl or type after ':'");return nullptr;}
+ if(declaration)declaration->exported=exported;
+ return declaration;
 }
 DeclPtr Parser::parseStruct(std::string name,std::vector<GenericParameter> generics,SourceLocation start){
  auto d=std::make_unique<StructDecl>();d->kind=Declaration::Kind::Struct;d->name=std::move(name);d->generics=std::move(generics);d->span.begin=start;consume(TokenKind::LeftBrace,"expected '{' after struct");
