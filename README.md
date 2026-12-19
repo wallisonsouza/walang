@@ -13,7 +13,7 @@ The C++23 front-end includes:
 - Named `struct`, `enum`, `trait`, function and type-alias declarations.
 - Explicit module exports with the `export` declaration modifier; declarations are module-private by default.
 - Inherent implementations (`Type: impl`) and trait implementations (`Type: impl Trait`).
-- Generic parameters and simple trait bounds (`Pair<T, U>`, `T: Comparable`).
+- Generic parameters and simple trait bounds (`Pair<T, U>`, `T: Comparable`).\n- Generic type spellings for containers, pointers and references (`Array<T>`, `Ptr<T>`, `Ref<T>`), plus array literals and indexing (`[1, 2]`, `values[0]`).
 - Function signatures, parameters, `self`, `mut self`, return types and function bodies.
 - Statements and expressions, including bindings, conditionals, loops, calls, member access and operators.
 - Line and column diagnostics.
