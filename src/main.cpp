@@ -1,4 +1,6 @@
+#include <algorithm>
 #include <cctype>
+#include <utility>
 #include <fstream>
 #include <iostream>
 #include <string>
