@@ -78,6 +78,30 @@ sum: fn(a: i32, b: i32) -> i32 {
 UserId: type = u64
 ```
 
+## Visibility and exports
+
+Declarations are private to their module by default. Prefix a top-level declaration with `export` to make it available to other modules:
+
+```walang
+module game.player
+
+export Player: struct {
+    health: i32
+}
+
+Player: impl {
+    damage: fn(mut self, amount: i32) {
+        self.health -= amount
+    }
+}
+
+export create_player: fn() -> Player {
+    return Player { health: 100 }
+}
+```
+
+`export` applies to named declarations (`struct`, `enum`, `trait`, functions, implementations and type aliases). It is not a member-level access modifier: fields and methods do not independently declare visibility. Declarations without `export` remain accessible only within their defining module. The parser records this flag in the AST; cross-module visibility enforcement will be implemented with module and name resolution.
+
 ## Implementations
 
 Inherent methods:
