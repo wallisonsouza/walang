@@ -14,6 +14,22 @@ void Parser::synchronize(){while(!check(TokenKind::EndOfFile)){if(match(TokenKin
 std::unique_ptr<Module> Parser::parse(){
  auto module=std::make_unique<Module>();
  while(!check(TokenKind::EndOfFile)){
+  if(match(TokenKind::KwImport)){
+   Import item;item.span.begin=tokens_[current_-1].span.begin;
+   if(!check(TokenKind::Identifier)){report(peek(),"expected module path after 'import'");synchronize();continue;}
+   item.path.push_back(advance().lexeme);
+   while(match(TokenKind::Dot)){
+    if(!check(TokenKind::Identifier)){report(peek(),"expected module name after '.' in import");break;}
+    item.path.push_back(advance().lexeme);
+   }
+   for(std::size_t i=0;i<item.path.size();++i){if(i)item.name+='.';item.name+=item.path[i];}
+   if(match(TokenKind::KwAs)){
+    if(check(TokenKind::Identifier))item.alias=advance().lexeme;
+    else report(peek(),"expected import alias after 'as'");
+   }
+   item.span.end=peek().span.begin;match(TokenKind::Semicolon);
+   module->imports.push_back(std::move(item));continue;
+  }
   if(match(TokenKind::KwModule)){
    if(!module->path.empty()){report(peek(),"module declaration may only appear once");synchronize();continue;}
    if(!check(TokenKind::Identifier)){report(peek(),"expected module name");synchronize();continue;}
