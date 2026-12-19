@@ -14,7 +14,6 @@ int main(int argc,char**argv){
  walang::Parser parser(std::move(tokens));auto module=parser.parse();
  if(!module){for(const auto&d:parser.diagnostics())std::cerr<<argv[1]<<":"<<d.location.line<<":"<<d.location.column<<": error: "<<d.message<<"\n";return 1;}
  std::cout<<"parsed "<<module->declarations.size()<<" declarations";
- if(!module->edition.empty())std::cout<<" (edition "<<module->edition<<")";
  if(!module->name.empty())std::cout<<" in module "<<module->name;
  std::cout<<"\n";return 0;
 }

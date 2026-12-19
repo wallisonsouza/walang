@@ -1,15 +1,29 @@
-# Walang syntax (edition 2026)
+# Walang syntax
 
-This document records the syntax decisions made for the first language prototype.
+This document records the current syntax decisions for the language prototype.
 
-## File and module
+## Files and modules
+
+A module declaration uses a dotted path:
 
 ```walang
-edition = "2026"
-module main
+module game.graph
 ```
 
-An edition declaration is optional and appears at the top of a source file. A file has at most one edition and one module declaration.
+Other valid examples include:
+
+```walang
+module main
+module math
+module math.other
+module game.render.graph
+```
+
+Each source file may declare at most one module. The parser stores both the canonical dotted name (for example, `game.graph`) and the individual path segments (`["game", "graph"]`) in the AST.
+
+The module declaration currently identifies the module that owns the file. It does not yet load other files or provide imports; cross-file module discovery, visibility and import syntax will be added as part of semantic/module resolution.
+
+There is no per-file language edition declaration.
 
 ## Bindings
 
@@ -120,4 +134,4 @@ The exact ownership and borrowing rules are not implemented yet; these spellings
 
 ## Current implementation boundary
 
-The current C++23 executable tokenizes source files and validates declaration-level syntax, generic parameter lists, types, function signatures and balanced function bodies. It does not yet parse statements or expressions inside function bodies, build a persistent AST, resolve names, check types or generate machine code. Those are subsequent compiler milestones.
+The C++23 executable tokenizes source files and parses declarations, generic parameter lists, types, function signatures, statements and expressions into an AST. Module paths are syntactically parsed and retained in the AST. Cross-file module loading/imports, name resolution, type checking, ownership analysis, IR and machine-code generation are not implemented yet.

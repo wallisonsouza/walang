@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, feature/compiler-front-end]
+    branches: [main, feature/compiler-front-end, feature/nested-modules]
   pull_request:
     branches: [main]
 

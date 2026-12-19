@@ -4,17 +4,21 @@ Walang is an experimental, statically typed systems programming language inspire
 
 ## Current prototype
 
-The initial C++23 front-end milestone includes:
+The C++23 front-end includes:
 
 - Lexer for identifiers, numeric and string literals, comments, keywords and punctuation.
-- Parser for `edition` and `module` declarations.
+- Dotted module declarations such as `module game.graph` and `module math.other`.
+- A module path represented as individual segments in the AST, alongside its canonical dotted name.
 - Named `struct`, `enum`, `trait`, function and type-alias declarations.
 - Inherent implementations (`impl Type`) and trait implementations (`Type: impl Trait`).
 - Generic parameters and simple trait bounds (`Pair<T, U>`, `T: Comparable`).
-- Function signatures, parameters, `self`, `mut self`, return types and balanced function bodies.
+- Function signatures, parameters, `self`, `mut self`, return types and function bodies.
+- Statements and expressions, including bindings, conditionals, loops, calls, member access and operators.
 - Line and column diagnostics.
 
-This is a syntax-checking prototype, not yet a complete compiler. Function bodies are currently skipped as balanced blocks; expression parsing, AST construction, name resolution, type checking, code generation and execution remain future milestones.
+A source file may contain at most one module declaration. The declaration names the module path; it does not yet load or link other source files. Cross-file module resolution and imports are future compiler work.
+
+This is a compiler front-end prototype, not yet a complete native compiler. Semantic analysis, full type checking, ownership checking, IR, code generation and executable linking remain future milestones.
 
 ## Build
 
@@ -33,9 +37,7 @@ ctest --test-dir build --output-on-failure
 ## Syntax example
 
 ```walang
-edition = "2026"
-
-module main
+module game.player
 
 Player: struct {
     health: i32
@@ -57,15 +59,9 @@ Pair<T, U>: struct {
 }
 
 main: fn() {
-    let player = Player { health: 100 }
+    var player = Player { health: 100 }
     player.move(10)
 }
 ```
 
-See [docs/syntax.md](docs/syntax.md) for the current syntax specification and design decisions.\n\n## Syntax direction
-
-- Declarations use `name: type`.
-- Variables use `let` (immutable) and `var` (mutable).
-- Functions use `name: fn(...)`.
-- Generic parameters are attached to the declared name.
-- Function return types use `-> Type`.
+See [docs/syntax.md](docs/syntax.md) for the current syntax specification and design decisions.

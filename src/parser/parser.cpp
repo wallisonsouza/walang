@@ -14,8 +14,17 @@ void Parser::synchronize(){while(!check(TokenKind::EndOfFile)){if(match(TokenKin
 std::unique_ptr<Module> Parser::parse(){
  auto module=std::make_unique<Module>();
  while(!check(TokenKind::EndOfFile)){
-  if(match(TokenKind::KwEdition)){consume(TokenKind::Equal,"expected '=' after edition");if(check(TokenKind::String))module->edition=advance().lexeme;else report(peek(),"expected edition string");match(TokenKind::Semicolon);continue;}
-  if(match(TokenKind::KwModule)){if(check(TokenKind::Identifier))module->name=advance().lexeme;else report(peek(),"expected module name");match(TokenKind::Semicolon);continue;}
+  if(match(TokenKind::KwModule)){
+   if(!module->path.empty()){report(peek(),"module declaration may only appear once");synchronize();continue;}
+   if(!check(TokenKind::Identifier)){report(peek(),"expected module name");synchronize();continue;}
+   module->path.push_back(advance().lexeme);
+   while(match(TokenKind::Dot)){
+    if(!check(TokenKind::Identifier)){report(peek(),"expected module name after '.'");break;}
+    module->path.push_back(advance().lexeme);
+   }
+   for(std::size_t i=0;i<module->path.size();++i){if(i)module->name+='.';module->name+=module->path[i];}
+   match(TokenKind::Semicolon);continue;
+  }
   auto before=current_;auto decl=parseDeclaration();if(decl)module->declarations.push_back(std::move(decl));if(current_==before){report(peek(),"unable to parse declaration");advance();}if(!diagnostics_.empty()&&!decl)synchronize();
  }
  if(!diagnostics_.empty())return nullptr;return module;
